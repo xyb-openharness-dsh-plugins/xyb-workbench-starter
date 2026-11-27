@@ -1,8 +1,9 @@
-# 从一个癌种名到可运行开发版：一次性交付提示词 v1.7（发起层见 prompts/CANCER-KICKOFF.md v2.0）
+# 从一个癌种名到可运行开发版：一次性交付提示词 v1.8（发起层见 prompts/CANCER-KICKOFF.md v2.0）
 
 > 交付或停修时按 `templates/DEVELOPMENT-REPORT.md` 八段报告，记录工具、实际模型及可见 token 消耗；不可观测写「未取得」，估算与实耗分开。具体任务既有报告与停修要求继续适用。
 
 > 用法：把「你是…」到文件结尾整段复制给一个新会话，先填四个空：癌种中文名 / 癌种英文名 / 目标目录 / 样板基准。
+> **v1.8 新增（2026-11-27）**：① §0.1 明确**双模式领取**：模式 A（0 Issue + 0 仓库全新 `init.mjs` 起盘 M0–M7）vs 模式 B（既有 Issue / 远端 M0–M2 私有孵化仓如 R3 13 仓接管续建 M3–M7，不重复建 Issue）；② 支持 **2 个一组双轨 Swarm** 节奏开发；③ 强制**提交一个更新一次**（每交付 1 个即同步回填 `.github/BACKLOG.md`、`.github/docs/DEVELOPMENT-PROGRESS.md` 与 `.github/profile/README.md`）。
 > **v1.7 固化（2026-11-23，源自 L166–L167 实测）**：① §0.1 强制改为 **starter `init.mjs` 干净起盘**，明令禁止 `cp -r` 整仓拷贝上一代病种仓作为底本（从根源消灭跨病种残留与 50+ 处返工）；② 明确 `init.mjs` 仅接受标准 config 顶层键（扩展元数据在 `init` 后回填）；③ §1.4 一图秀曲线与节点设置统一对标 `breast-cancer-workbench`（小粉宝）。
 > **v1.5 必读**：开工前先看 §1.3.1「三条不可让步」（配置目录真入口 / 临床四段可用 / 新建患者写库），细则与报数模板见 [PATIENT-DATA-AND-TRIALS-ONESHOT](PATIENT-DATA-AND-TRIALS-ONESHOT.md)。这两组是 2026-11-12 两仓返工的原始错因。  
 > 样板基准默认 `<癌种英文>-workbench v0.1.0`（当前可用样板：`colorectal-workbench`、`gastric-workbench`；数据/指南/分级三层可参照 `breast-cancer-workbench` v0.12.0）。  
@@ -51,6 +52,10 @@ Windows `%APPDATA%\dsh-desktop\harness`、Linux `${XDG_CONFIG_HOME:-~/.config}/d
    ```
    - **配置键约束**：`init.mjs` 严格校验 config 顶层键，遇到未声明的扩展键（如 `disease`）会报错中止；起盘 JSON 仅保留标准键（`packageName / title / repository / description / slug / layoutMode / businessWidth / targetUsers / scenario / coreFlow / completion`），`init` 完成后再回填扩展元数据。
    - **确认落盘**：核对 `.dsh-wb-starter.json` 已记录 starter 版本与 revision；立即 `git init -b main` 并绑定远端孵化仓。
+   - **双模式领取规则（模式 A 全新起盘 vs 模式 B 既有孵化仓续建）**：
+     - 若在 `.github/docs/DEVELOPMENT-PROGRESS.md` 属于**第一/二类（0 Issue + 0 仓库）**：先跑 `check-claim-guard.mjs <slug>` 与 `gh issue list` 查重 → 建认领 Issue 并 `/claim` → `gh repo create --private` → `init.mjs` 净起盘走完 M0–M7。
+     - 若属于**第三类（既有 Issue 未建仓，如 NCCN #22/#60）**或**第四类（13 个 R3 远端 M0–M2 私有孵化仓，非空仓，缺 M3–M7）**：**严禁新建重复 Issue**，直接关联原 Issue；若远端仓已存在则 `git clone` 到本地，在既有 G1 草案与原型基础上续建 M3–M7（补齐 SQLite schema/db、服务端路由、`public/` 生产移植、双门禁、截图墙、`v0.1.0` 发布与 DSH 装机）。
+   - **提交一个更新一次**：每发布并装机 1 个工作台，必须同步更新 `.github/BACKLOG.md`、`.github/docs/DEVELOPMENT-PROGRESS.md` 与 `.github/profile/README.md` 并 commit + push。
    - **样板只读、绝不整仓搬运**：兄弟工作台（如 `breast-cancer-workbench` 小粉宝、`cervical-workbench`）**仅作只读架构与视觉对照**；如局部借鉴纯通用工具脚本，必须定点移植并立即执行 `node scripts/check-derivative-leftovers.mjs . --self-test`（禁词表须覆盖最近已交付病种，确保 **0 命中**）。
 2. 初始化后立刻做三件事，再动业务：
    - 把 `prompts/` 里适用的提示词复制进项目 `prompts/`（至少 `START.md`、`DESIGNER-FIRST.md`、  

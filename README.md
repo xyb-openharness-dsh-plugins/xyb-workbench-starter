@@ -154,6 +154,10 @@ dsh-wb-cli doctor
 3. **push ≠ 发布**：push 到孵化私有仓、打 tag、GitHub Release、市场投稿是四件独立的事；M7/M8 只备草稿到 `docs/release-draft/`，没有明确授权不执行。
 4. **推送前自检**：`git status` 不夹带 `.secrets`、`node_modules`、真实病历数据；`release/*.tgz` 按仓内约定决定是否入库；CHANGELOG / 版本四处同源随包一起推。
 5. **推送不是验证**：push 成功 ≠ 装机 ≠ 实机可用；那些仍按 V2/V3 单独取证，未做的写"未验证"。
+6. **双模式领取与「提交一个更新一次」纪律（2026-11-27 新增）**：
+   - **模式 A（0 Issue + 0 仓库全新建仓）**：先跑 `node templates/check-claim-guard.mjs <slug>` 与 `gh issue list` 查重 → 提认领 Issue 并 `/claim` → `gh repo create --private` → `init.mjs` 净起盘走完 M0–M7。
+   - **模式 B（既有 Issue / 远端 M0–M2 孵化仓续建）**：R2/R3 远端仓库已 100% 建立；对已有认领 Issue（如 `NCCN #22/#60`）或已有 M0–M2 远端私有孵化仓（非空仓，仅有原型缺 SQLite/服务端/装机），**禁止新建重复 Issue**，直接关联原 Issue 并 `git clone` 续建 M3–M7 至 `v0.1.0` 发布与装机。
+   - **提交一个更新一次**：每发布并装机 1 个工作台，必须同步更新 `.github/BACKLOG.md`、`.github/docs/DEVELOPMENT-PROGRESS.md` 与 `.github/profile/README.md` 并 commit + push。
 
 ### 什么时候跑 `audit`，怎么跑
 

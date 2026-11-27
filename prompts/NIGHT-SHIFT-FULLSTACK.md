@@ -1,6 +1,7 @@
-# 夜班/全周期开发启动提示词 v2.1（净起盘 + Swarm 分工 + M0–M9 + 四条不可让步 + 七件门禁 + 原生 AI 面板）
+# 夜班/全周期开发启动提示词 v2.2（净起盘/续建双模式 + 2个一组 Swarm + M0–M9 + 四条不可让步 + 七件门禁）
 
 > 给谁用：单人夜班（23:00→08:00）或 Swarm 多 Agent（3 人单轨 / 6 人双轨并行）把**病种工作台从 BACKLOG 领取做到可装机**，一次全绿、零返工。
+> **v2.2 新增（2026-11-27）**：支持**双模式领取**（模式 A：0 Issue + 0 仓全新净起盘；模式 B：既有 Issue / 远端 M0–M2 私有孵化仓接管续建 M3–M7），并强制**提交一个更新一次**（同步更新 `.github/BACKLOG.md`、`.github/docs/DEVELOPMENT-PROGRESS.md` 与 `.github/profile/README.md`）。
 > 与其它文档的关系：**执行主体在 [FULL-CYCLE-KICKOFF](FULL-CYCLE-KICKOFF.md)**；本文件把最高频返工点压缩为强执行条款：① `init.mjs` 净起盘（禁止整仓拷贝旧仓）② 模型配额体检与角色隔离 ③ 四条不可让步与七件门禁 ④ 首页「?」整页概要与小粉宝一图秀基准 ⑤ 原生 AI 面板契约九条 ⑥ D1–D4 交付与装机防坑流水线 ⑦ 固定八段验收报告。
 > **维护规则**：每轮实测踩坑与用户红线回流进本文件并递增版本号；变更同步记 starter `CHANGELOG.md` 与 `docs/LESSONS.md`。
 > 用法：复制下方代码块，仅填写 `【病种】`（支持填 1 个单轨或 2 个双轨并行）及可选 `【面板修复目标仓】`；其余路径/判据全在 starter 内，勿写本机绝对路径。
@@ -31,10 +32,10 @@
 · 角色隔离（强烈推荐，若环境支持 Swarm 直接启用）：
   - 单病种按 `Analyst（医学调研+试验快照+Schema与A/B契约）→ Builder（全栈+自检+打包）→ Auditor（独立只读验收，不改业务代码）` 三段流水线推进；
   - 双病种用 6 人双轨并行，两仓物理目录完全隔离，契约先行，按角色分层配模型，严禁同一角色既写业务又放水自审。
-· 认领与孵化仓：
-  1) 建 issue 必带 `claim` 标签，再评论 `/claim` 等 `claimed`；2 分钟无回执且有权限可自查补 `claimed`，报告写「自查补签，待追认」（不许写「维护者已确认」）。
-  2) 建私有孵化仓：`gh repo create xyb-openharness-dsh-plugins/<slug>-workbench --private`（HTTPS 443 超时换 SSH）。
-  3) 逐里程碑 commit + push（连 `PROGRESS.md`、`docs/MILESTONE-EVIDENCE.md` 一起推；git status 严禁夹带 `.secrets` / `node_modules` / 真实病历）。
+· 认领与孵化仓（双模式 + 2 个一组并行节奏 + 提交一个更新一次）：
+  1) **模式 A（0 Issue + 0 仓全新净起盘）**：先查 `check-claim-guard.mjs` 与 `.github/docs/DEVELOPMENT-PROGRESS.md` → 建 issue 带 `claim` 标签并评论 `/claim` → `gh repo create xyb-openharness-dsh-plugins/<slug>-workbench --private`（HTTPS 443 超时换 SSH）→ `init.mjs` 净起盘走 M0–M7。
+  2) **模式 B（既有 Issue / 远端 M0–M2 孵化仓接管续建）**：若目标已有认领 Issue（如 `NCCN #22/#60`）或已有 M0–M2 远端私有孵化仓（如 R3 13 仓，非空仓），**禁止新建重复 Issue**，直接关联原 Issue 并 `git clone` 远端仓到本地，在既有 G1/原型基础上续建 M3–M7（补齐 SQLite/`dsh/`/`public/`/双门禁/截图墙/`v0.1.0` 打包装机）。
+  3) **逐里程碑推送与提交一个更新一次**：连 `PROGRESS.md`、`docs/MILESTONE-EVIDENCE.md` 一起推；每次发布 `v0.1.0` 并装机后，必须同步更新 `.github/BACKLOG.md`、`.github/docs/DEVELOPMENT-PROGRESS.md` 与 `.github/profile/README.md` 并 commit + push。
   4) **push ≠ 发布 ≠ 装机**：M7 tag/Release、M8 回填 PR、starter 推送在无明确授权时只备草稿到 `docs/release-draft/`，有明确授权再真发。
 
 ========== 2. 净起盘与防残留纪律（最高提速杠杆：消灭返工） ==========
