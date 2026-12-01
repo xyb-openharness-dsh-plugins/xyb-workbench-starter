@@ -46,6 +46,43 @@ try {
   const entries=[...patch.matchAll(/^\s+name:\s*['"]?([^'"\s]+)['"]?\s*$/gm)].map(m=>m[1])
   check(/^\s*-\s+insert:/.test(patch),'Expected non-empty YAML insert array (other valid patches need manual review)')
   check(entries.includes(p.name),'patch insert.name must be npm name')
+  /* ---------------- cordis.patch.yml YAML 语法与缩进硬门禁 ---------------- */
+  check(!/\t/.test(patch),'cordis.patch.yml must not contain tab indentation')
+  const patchLines=patch.split(/\r?\n/)
+  let inInsert=false, insertIndent=0, itemIndent=null, configIndent=null
+  for(let i=0;i<patchLines.length;i++){
+    const raw=patchLines[i], trimmed=raw.trim()
+    if(!trimmed||trimmed.startsWith('#')) continue
+    const indent=raw.match(/^ */)[0].length
+    const lineNo=i+1
+    const unquotedSpecial=trimmed.match(/^name:\s+([@%`]\S*)/)
+    if(unquotedSpecial) check(false,`cordis.patch.yml:${lineNo} name value starting with "${unquotedSpecial[1][0]}" must be quoted (e.g. name: "${unquotedSpecial[1]}")`)
+    const insertMatch=raw.match(/^( *)-\s+insert:\s*$/)
+    if(insertMatch){ inInsert=true; insertIndent=insertMatch[1].length; itemIndent=null; configIndent=null; continue }
+    if(!inInsert) continue
+    const idMatch=raw.match(/^( *)-\s+id:\s+\S+/)
+    if(idMatch){
+      check(idMatch[1].length>insertIndent,`cordis.patch.yml:${lineNo} "- id:" must be indented under "- insert:"`)
+      itemIndent=idMatch[1].length
+      configIndent=null
+      continue
+    }
+    if(itemIndent!==null){
+      if(indent<=insertIndent){
+        check(false,`cordis.patch.yml:${lineNo} top-level key "${trimmed}" is misaligned outside "- id:" item (must be indented ${itemIndent+2} spaces)`)
+        continue
+      }
+      if(configIndent!==null && indent<=configIndent){
+        if(indent===itemIndent+2) configIndent=null
+      }
+      if(/^config:\s*$/.test(trimmed)){
+        check(indent===itemIndent+2,`cordis.patch.yml:${lineNo} "config:" must align with "name:" at ${itemIndent+2} spaces`)
+        configIndent=indent
+      } else if(/^root:\s*/.test(trimmed) && configIndent!==null){
+        check(indent>configIndent,`cordis.patch.yml:${lineNo} "root:" must be indented deeper than "config:"`)
+      }
+    }
+  }
   check(/export\s+(?:const|let)\s+Config\s*=\s*Schema\./.test(server),'Server Config must use Schemastery schema (aliases need manual review)')
   check(/@deepseek-ai\/schemastery/.test(server),'Schemastery import missing')
   for(const dep of Object.keys(p.dependencies||{})) if(dep.startsWith('@deepseek-ai/')||dep==='react'||dep==='react-dom') errors.push('Host runtime should not be bundled as ordinary dependency: '+dep)

@@ -22,6 +22,7 @@ node scripts/check-install.mjs    # 打印它认了哪个 app、哪个 Harness�
 - **两个明确排除、装了也不算交付的目标**：① `~/.dsh/profiles/*`（`dsh` CLI 侧的 Harness，Desktop 不读；Windows 为 `%USERPROFILE%\.dsh`）；② `DeepSeek Harness`（`com.deepseek.dsh`）自己的 profile（另一款 app，不共享 profile）。app 装在非常规位置用 `--app <路径>` 指定，不改脚本常量。
 - **没装 DSH Desktop**：当场停下，把 <https://www.dshdesktop.com/> 给用户（对应平台的安装包），装完**启动一次**（首次启动才生成 Harness 与 `state.json`）再继续。不许拿 dev server、`~/.dsh`、DeepSeek Harness 顶替，也不许把这一步写成“已验证”。
 - **交付措辞**：`check` 绿 / tgz 打出来 / 代码 push **都不等于装上**。只有目标 profile 的 `dependencies` 有本包、`dsh.profile.bundles` 有本包名、重启后列表能打开，才算装机；没跑过就写“未验证”。
+- **`cordis.patch.yml` YAML 红线（2026-12-01 故障沉淀）**：① 包内 `cordis.patch.yml` 的 `name:` 若以 `@` 开头**必须加双引号**（`name: "@xyb-community/..."`），`config:` 必须与 `name:` 对齐缩进（6 空格）、`root:` 再缩进 2 空格（8 空格），严禁 `config:` 顶格写导致宿主 `js-yaml` 解析失败回落安全模式；② 宿主 `profiles/web/cordis.patch.yml` 顶层条目 `- id:` 必须零缩进且 `name:` 同样加引号；③ 禁止使用 Tab 缩进。`scripts/check-workbench-package.mjs` 已内置该静态门禁。
 
 ## 每次开始
 

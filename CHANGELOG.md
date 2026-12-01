@@ -1335,3 +1335,5 @@ LESSONS 追加 2 条：`ctx.<any> = …` 必须 provide（否则插件不激活�
 - init 计划补发 7 个脚本（check-schema-words / check-wording / check-ui-parity / check-public-tokens / migrate-public / build-client / build-version）；检查链接入 M0 安全项 schema-words + wording；test 脚本统一 --disable-warning + --test-concurrency=1。
 - docs/LESSONS.md 新增 L84（A4b 焦点回位竞态——探针等事件就绪）、L85（Desktop profile file: 依赖 stale tgz 的同版本重打包修复法）、L86（init 检查链两坑与回流）。
 - 回收自：pemphigus-workbench M2（探针竞态）、M5（检查链补全）、M6（装机 stale 依赖修复）。
+
+- **2026-11-25（来自 `occult-primary-workbench` v0.2.0）**：回流 L171（`apiBase() != null` 空基址真值陷阱、一图秀时间轴不随治疗轨开关漂移、A 家族面板 `Panel`/`main`/`ctx.effect` 静态契约与无双下划线全局注入命名）。

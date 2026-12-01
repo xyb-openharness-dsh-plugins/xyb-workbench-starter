@@ -84,6 +84,9 @@ async function main() {
   plan.set('scripts/check-choice-limit.mjs', await readFile(join(starter,'templates/check-choice-limit.mjs')))
   // 页面版本字面量：UI 显示哪一版必须等于服务端跑的一版（底本仓两次实录）  leftover-allow：家族沿革引用
   plan.set('scripts/check-version-literal.mjs', await readFile(join(starter,'templates/check-version-literal.mjs')))
+  plan.set('scripts/check-frontend-syntax.mjs', await readFile(join(starter,'templates/check-frontend-syntax.mjs')))
+  plan.set('scripts/check-claim-guard.mjs', await readFile(join(starter,'templates/check-claim-guard.mjs')))
+  plan.set('scripts/check-css-classes.mjs', await readFile(join(starter,'templates/check-css-classes.mjs')))
   // 临床快照 JSONL/SQLite 映射一致性：新项目没有临床库时明确跳过，有库时只读逐字段核对。
   plan.set('scripts/check-trial-snapshot.mjs', await readFile(join(starter,'templates/check-trial-snapshot.mjs')))
   // 36 号 §2.5 指南原件链接闸门：验「链接是不是文件本身」而不是「有没有链接」。
@@ -114,7 +117,7 @@ async function main() {
     main: './dsh/index.js', exports: { '.': './dsh/index.js', './client': './lib/client.js', './package.json': './package.json', './cordis.patch.yml': './cordis.patch.yml' },
     files: ['dsh','lib','assets','cordis.patch.yml','README.md','NOTICE.md'],
     scripts: {
-      check: 'node --check dsh/index.js && node --check lib/client.js && node scripts/check-workbench-package.mjs . && node scripts/check-host-contract.mjs && node scripts/smoke-activate.mjs && node scripts/check-probe-coverage.mjs && node scripts/check-version-literal.mjs && node scripts/check-static-refs.mjs && node scripts/check-choice-limit.mjs && node scripts/check-assertion-strength.mjs && node scripts/check-derivative-leftovers.mjs . && node scripts/check-trial-snapshot.mjs . --if-present && node scripts/check-primer-links.mjs && node scripts/check-agent-pane-contract.mjs . && node scripts/check-data-dir.mjs . && node scripts/check-trial-chain.mjs . && node scripts/check-trial-matching.mjs . && node scripts/check-patient-create.mjs . && node scripts/check-schema-words.mjs . && node scripts/check-placeholder-free.mjs . && node scripts/check-wording.mjs . && node scripts/check-ui-parity.mjs && node scripts/check-route-prefix.mjs',
+      check: 'node scripts/check-frontend-syntax.mjs . && node scripts/check-css-classes.mjs . && node --check dsh/index.js && node --check lib/client.js && node scripts/check-workbench-package.mjs . && node scripts/check-host-contract.mjs && node scripts/smoke-activate.mjs && node scripts/check-probe-coverage.mjs && node scripts/check-version-literal.mjs && node scripts/check-static-refs.mjs && node scripts/check-choice-limit.mjs && node scripts/check-assertion-strength.mjs && node scripts/check-derivative-leftovers.mjs . && node scripts/check-trial-snapshot.mjs . --if-present && node scripts/check-primer-links.mjs && node scripts/check-agent-pane-contract.mjs . && node scripts/check-data-dir.mjs . && node scripts/check-trial-chain.mjs . && node scripts/check-trial-matching.mjs . && node scripts/check-patient-create.mjs . && node scripts/check-schema-words.mjs . && node scripts/check-placeholder-free.mjs . && node scripts/check-wording.mjs . && node scripts/check-ui-parity.mjs && node scripts/check-route-prefix.mjs',
       'check:version-literal': 'node scripts/check-version-literal.mjs',
       'check:host': 'node scripts/check-host-contract.mjs',
       'check:static-refs': 'node scripts/check-static-refs.mjs',

@@ -1331,3 +1331,32 @@ L1/L3 会拦 clinicaltrials.gov/ 这种裸域名）；③验收必须「双探�
 
 
 
+
+## 前端语法盲区与重复领取（uveal 0.1.1，2026-11-24）
+- npm run check 只查服务端文件，public/app.js 语法错全绿，装机后白屏 → 新增 templates/check-frontend-syntax.mjs（含 --self-test），init 注入 check 链首项。
+- 领取了已开发过的病种 → 新增 templates/check-claim-guard.mjs（目录/tag/BACKLOG/profile 四处核对，命中退出码 2）。
+
+## CSS 类覆盖率盲区与视觉验收（2026-11-24，4 癌种实测回收）
+- app.js / index.html 自创 36–59 个 style.css 未定义类名（.shell/.nav-item/.metric-picker/.timeline-shell/.grid-4 等），导致菜单堆叠、一图秀复选框竖排把图表挤出首屏、指标卡错位；自动化 DOM 探针全绿却无法发现视觉崩坏。
+- 防护：新增 templates/check-css-classes.mjs（含 --self-test），init.mjs 注入 npm run check；交付前必须用图像读取工具肉眼验收看板、3D 翻转指标卡与一图秀实渲截图。
+
+## L171 · 2026-11-25 小寻宝（occult-primary-workbench）实战回流
+- **占位符检查与全局注入命名**：`check-placeholder-free.mjs` 对 `package.json.files` 中的单文件条目（如 `"VERSION"`）调 `readdirSync` 会报 `ENOTDIR`；同时 `public/app.js` 挂载的全局注入变量（如 `OCCULT_PRIMARY_API_BASE`）勿使用 `__NAME__` 双下划线包裹，避免被占位符正则误判为未替换模板令牌。
+- **一图秀开关治疗泳道坐标不变**：时间轴 `minTs/maxTs` 计算必须始终覆盖全期（含治疗事件日期，不随 `showTxLane` 开关变化），否则切换治疗轨会导致数值曲线 `path[d]` 水平漂移。
+- **A 家族面板静态契约与 `dev-server` 空基址**：`src/client.js` 须保留 `function Panel(...)`、`return h('main', ...)`、`ctx.effect(() => ctx.desktopWorkbenches.register(..., Panel))` 与 `--dsh-frame-leading-clearance`；`app.js` 判 `apiBase()` 在独立 `dev-server`（根路径 `""`）下必须写 `apiBase() != null` 而非真值判断，否则创建档案与写入接口会静默退回演示态。
+
+## L172 · 2026-11-26 小衡宝（monogenic-obesity）与小氧宝（pphn）双轨实战回流
+- **一图秀同日/近邻多指标末点标签避让**：新确诊档案（`mo-a` / `pphn-a`）多个指标同日仅有一条初始样本时，末点文字标签若直接按 `y - 6` 绘制会在左下角或右下角重叠。所有一图秀末点标签渲染必须维护 `placedLabels` 垂直防碰撞表（同 x 范围内 y 间距 `< 18px` 自动向上步进避让），并配合肉眼截屏审阅（`timeline.png` + `timeline-multicurve.png`）。
+- **README `## 疾病概要` 四段小标题与 `npm install --legacy-peer-deps`**：`check-conformance.mjs` 会校验 `README.md` `## 疾病概要` 下是否齐备「定义、医学资料规范和指南情况、目前治疗全景概要、发展趋势」四段小标题；本机向共享 `dsh-desktop/harness/profiles/web` 装机时，因不同期老插件对 `@deepseek-ai/dsh-client-connection` 存在 peer 范围差异，需附带 `--legacy-peer-deps` 防止 ERESOLVE 中断装机。
+- **双轨认领防重**：`check-claim-guard.mjs` 仅查本地目录/标签/BACKLOG 文本，对于已提 Issue 尚未建仓的病种（如神经营养性角膜炎 #100、FAP #129、胆道闭锁 #142），必须额外用 `gh issue list --state all --limit 200` 全量检索。
+
+## L173 · 2026-11-26 小皮宝（epithelioid-sarcoma）与小铬宝（pheochromocytoma）双轨实战回流
+- **临床试验快照在线采集双保险与诚实记录**：当 `unified-trial-mcp` 部分子通道因环境/配置返回 `FAILED` 或 `NEEDS_SETUP` 时，采集脚本应内置 ClinicalTrials.gov v2 REST API（`https://clinicaltrials.gov/api/v2/studies`）作为直连采集兜底并写入真实登记数据，同时在 `manifest.json` 中如实保留所有通道终态（`FAILED` 不计入已查过）与「登记状态，未核实」口径，确保 `check-trial-snapshot.mjs` 全表一致且不误报零研究。
+- **双轨并行目录隔离与 `profiles/web` 装机复核**：两路子代理同步全栈开发时，每路必须严格限定独占物理仓路径，并在装机后通过读取 `profiles/web/node_modules/@xyb-community/<slug>-workbench/package.json` 核对落盘版本号，确保双轨互不串包。
+
+## L174 · 2026-11-27 小肌宝（imt）与小巨宝（gctb）双轨实战回流
+- **一图秀顶部治疗泳道相邻区间标签防紧贴**：当同一患者在相近日期存在两个连续治疗/干预阶段（如小巨宝「外科手术」紧接「术后康复」）时，顶部泳道文字若排在同一水平行易紧贴；后续一图秀顶部治疗泳道应与末点标签同样做行分配错开（或交错上下两行），进一步提升可读性。
+
+## L175 · 2026-11-27 小真宝（polycythemia-vera）与小髓纤宝（myelofibrosis）双轨实战回流
+- **一图秀顶部多泳道自动分行验证**：在 PV（静脉放血/阿司匹林/罗培干扰素三线并行）与 PMF（JAK 抑制剂/贫血支持并行）中实测验证了顶部泳道按行错开渲染 + 末点标签 `placedLabels` 垂直防碰撞，彻底消除复杂 MPN 多重治疗期与多指标末点文字重叠。
+
